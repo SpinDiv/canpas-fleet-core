@@ -174,7 +174,7 @@ HTML;
         if ($key === null || $key === '' || !str_contains($body, 'data-sitemap')) {
             return '';
         }
-        $cfg = wp_json_encode(['key' => $key, 'yard' => $yard], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES);
+        $cfg = wp_json_encode(['key' => $key, 'yard' => $yard === null ? null : [number_format($yard[0], 6, '.', ''), number_format($yard[1], 6, '.', '')]], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES);
         $src = esc_url(Plugin::url('assets/site-map.js') . '?v=' . CANPAS_FLEET_VERSION);
         return "\n<script>window.CF_MAPS={$cfg};</script>\n<script src=\"{$src}\" defer></script>";
     }

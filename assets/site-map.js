@@ -20,7 +20,7 @@
   if (!input || !list || !box || !mapEl || !coords) return;
 
   var places = null, map = null, token = null, items = [], active = -1, timer = 0, seq = 0, broken = false;
-  var yard = Array.isArray(cfg.yard) ? { lat: cfg.yard[0], lng: cfg.yard[1] } : { lat: 14.43, lng: 120.94 };
+  var yard = Array.isArray(cfg.yard) ? { lat: Number(cfg.yard[0]), lng: Number(cfg.yard[1]) } : { lat: 14.43, lng: 120.94 };
 
   function fail(why) {
     if (broken) return;
