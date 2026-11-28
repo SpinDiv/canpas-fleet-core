@@ -75,43 +75,38 @@ final class Distance
         }
     }
 
-    /** @return array{km:float, source:string}|null */
+    /**
+     * Round trip by road through the Google Routes API: yard to site, then site to yard (one-way roads differ).
+     * @return array{km:float, source:string}|null null when Google cannot answer; the caller then estimates.
+     */
     private static function google(float $yLat, float $yLng, float $sLat, float $sLng): ?array
     {
-        $wp = static fn(float $a, float $b): array => ['waypoint' => ['location' => ['latLng' => ['latitude' => $a, 'longitude' => $b]]]];
-        $resp = wp_remote_post('https://routes.googleapis.com/distanceMatrix/v2:computeRouteMatrix', [
-            'timeout' => 10,
-            'headers' => [
-                'Content-Type' => 'application/json',
-                'X-Goog-Api-Key' => CANPAS_GOOGLE_SERVER_KEY,
-                'X-Goog-FieldMask' => 'originIndex,destinationIndex,distanceMeters,condition',
-            ],
-            'body' => wp_json_encode([
-                'origins' => [$wp($yLat, $yLng), $wp($sLat, $sLng)],
-                'destinations' => [$wp($sLat, $sLng), $wp($yLat, $yLng)],
-                'travelMode' => 'DRIVE',
-            ]),
-        ]);
-        if (is_wp_error($resp) || wp_remote_retrieve_response_code($resp) !== 200) {
-            return null;
-        }
-        $rows = json_decode(wp_remote_retrieve_body($resp), true);
-        $out = $back = null;
-        foreach (is_array($rows) ? $rows : [] as $row) {
-            if (($row['condition'] ?? '') !== 'ROUTE_EXISTS' || !isset($row['distanceMeters'])) {
-                continue;
-            }
-            $o = (int) ($row['originIndex'] ?? -1);
-            $d = (int) ($row['destinationIndex'] ?? -1);
-            if ($o === 0 && $d === 0) {
-                $out = (int) $row['distanceMeters'];
-            } elseif ($o === 1 && $d === 1) {
-                $back = (int) $row['distanceMeters'];
-            }
-        }
+        $out = self::leg($yLat, $yLng, $sLat, $sLng);
+        $back = $out === null ? null : self::leg($sLat, $sLng, $yLat, $yLng);
         if ($out === null || $back === null) {
             return null;
         }
         return ['km' => round(($out + $back) / 1000, 1), 'source' => 'routes'];
+    }
+
+    /** Driving distance in metres for one leg, or null. */
+    private static function leg(float $fLat, float $fLng, float $tLat, float $tLng): ?int
+    {
+        $at = static fn(float $a, float $b): array => ['location' => ['latLng' => ['latitude' => $a, 'longitude' => $b]]];
+        $resp = wp_remote_post('https://routes.googleapis.com/directions/v2:computeRoutes', [
+            'timeout' => 10,
+            'headers' => [
+                'Content-Type' => 'application/json',
+                'X-Goog-Api-Key' => CANPAS_GOOGLE_SERVER_KEY,
+                'X-Goog-FieldMask' => 'routes.distanceMeters',
+            ],
+            'body' => wp_json_encode(['origin' => $at($fLat, $fLng), 'destination' => $at($tLat, $tLng), 'travelMode' => 'DRIVE']),
+        ]);
+        if (is_wp_error($resp) || wp_remote_retrieve_response_code($resp) !== 200) {
+            return null;
+        }
+        $data = json_decode(wp_remote_retrieve_body($resp), true);
+        $m = $data['routes'][0]['distanceMeters'] ?? null;
+        return is_numeric($m) && $m > 0 ? (int) $m : null;
     }
 }
