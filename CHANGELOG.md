@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.1 — 2026-11-28
+
+- **Site address search with a map.** On Book a truck and Rent equipment (delivery), typing the site address suggests places in the Philippines, nearest the yard first. Picking one shows a map under the field and fills in the latitude and longitude. Moving or tapping the map moves the pin and updates the coordinates; typing coordinates moves the map.
+- Works without Google too: with no browser key, a blocked script or a refused key, the form keeps the plain address and coordinates fields.
+- Settings shows whether the Google browser key (address search and map) and server key (road distances) are on.
+
 ## 0.8.0 — 2026-11-13
 
 - **Company profile** (My account). Company admins change the contact person, phone, email and website straight away; Canpas is told what changed.
