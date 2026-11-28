@@ -348,12 +348,26 @@ final class OrdersScreen
             . '<div class="field"><label for="f-days">Number of days</label><input id="f-days" name="days" type="number" min="1" max="365" step="1" value="1" inputmode="numeric" class="num" required></div>';
     }
 
-    private static function siteFields(bool $required): string
+    /**
+     * Site address and location. With a Google browser key ($map, default: key set) the address box suggests
+     * places as you type and a map under it sets the location; the posted fields stay site_address and site_coords.
+     */
+    public static function siteFields(bool $required, ?bool $map = null): string
     {
+        $map ??= defined('CANPAS_GOOGLE_BROWSER_KEY') && CANPAS_GOOGLE_BROWSER_KEY !== '';
         $opt = $required ? '' : ' <span class="opt">(for delivery)</span>';
-        return '<div class="field wide"><label for="f-site">Site address' . $opt . '</label><input id="f-site" name="site_address" maxlength="255" autocomplete="street-address" placeholder="Building, street, barangay, city"></div>'
+        $html = '<div class="field wide"' . ($map ? ' data-sitemap' : '') . '><label for="f-site">Site address' . $opt . '</label>'
+            . '<input id="f-site" name="site_address" maxlength="255" autocomplete="' . ($map ? 'off' : 'street-address') . '" placeholder="' . ($map ? 'Start typing the site, street or barangay' : 'Building, street, barangay, city') . '"'
+            . ($map ? ' role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="f-site-list"' : '') . '>';
+        if ($map) {
+            $html .= '<ul id="f-site-list" class="sitemap-list" role="listbox" hidden></ul>'
+                . '<div class="sitemap" hidden><div class="sitemap-map" aria-label="Map of the site"></div><span class="sitemap-pin" aria-hidden="true"></span></div>'
+                . '<small class="muted sitemap-hint" hidden>Move the map so the pin sits on your site entrance.</small>';
+        }
+        $html .= '</div>'
             . '<div class="field wide"><label for="f-coords">Site location on the map' . $opt . '</label><input id="f-coords" name="site_coords" inputmode="decimal" placeholder="e.g. 14.4296, 120.9367">'
-            . '<small class="muted">In Google Maps, right-click your site and click the two numbers at the top to copy them, then paste here.</small></div>';
+            . '<small class="muted">' . ($map ? 'Filled in when you pick an address or move the map. You can also paste the two numbers from Google Maps.' : 'In Google Maps, right-click your site and click the two numbers at the top to copy them, then paste here.') . '</small></div>';
+        return $html;
     }
 
     private static function idParam(): ?string

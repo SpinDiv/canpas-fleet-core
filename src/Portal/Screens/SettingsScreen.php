@@ -41,8 +41,12 @@ final class SettingsScreen
         $google = defined('CANPAS_GOOGLE_SERVER_KEY') && CANPAS_GOOGLE_SERVER_KEY !== ''
             ? Ui::pill('active', 'Google road distances on')
             : Ui::pill('pending', 'Google key not set — distances are estimates');
+        $google .= ' ' . (defined('CANPAS_GOOGLE_BROWSER_KEY') && CANPAS_GOOGLE_BROWSER_KEY !== ''
+            ? Ui::pill('active', 'Address search and map on')
+            : Ui::pill('pending', 'Browser key not set — customers type the location'));
         $help = '<p>' . $google . '</p><ul class="list small">'
             . '<li><span>Road distances use the Google Routes API once <code>CANPAS_GOOGLE_SERVER_KEY</code> is added to wp-config.php. Until then each quote uses straight-line distance × 1.3, marked as an estimate.</span></li>'
+            . '<li><span>Address suggestions and the map on booking forms use <code>CANPAS_GOOGLE_BROWSER_KEY</code> (Maps JavaScript API and Places API, restricted to this website).</span></li>'
             . '<li><span>The yard location is where every route distance starts. Paste the latitude and longitude from Google Maps (right-click the yard, click the numbers).</span></li>'
             . '<li><span>The hold time is how long a requested truck or item is kept for a customer while they complete the requirements.</span></li>'
             . '<li><span>Km difference: if the odometer shows more than this % above the quoted distance, the final bill uses the actual km.</span></li>'

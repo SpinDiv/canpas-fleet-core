@@ -128,6 +128,10 @@ HTML;
             'nonce' => is_user_logged_in() ? wp_create_nonce('wp_rest') : '',
         ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES);
         $js = esc_url(Plugin::url('assets/portal.js') . '?v=' . CANPAS_FLEET_VERSION);
+        $yardLat = \Canpas\Fleet\Domain\Settings::get('yard_lat');
+        $yardLng = \Canpas\Fleet\Domain\Settings::get('yard_lng');
+        $maps = self::mapsScripts($body, defined('CANPAS_GOOGLE_BROWSER_KEY') ? (string) CANPAS_GOOGLE_BROWSER_KEY : null,
+            is_numeric($yardLat) && is_numeric($yardLng) ? [(float) $yardLat, (float) $yardLng] : null);
         echo <<<HTML
 <!doctype html>
 <html lang="en">
@@ -147,7 +151,7 @@ HTML;
 <body>
 {$body}
 <script>window.CF={$cfg};</script>
-<script src="{$js}" defer></script>
+<script src="{$js}" defer></script>{$maps}
 </body>
 </html>
 HTML;
@@ -159,6 +163,20 @@ HTML;
         $first = $parts[0] ?? '';
         $last = count($parts) > 1 ? end($parts) : '';
         return strtoupper(mb_substr($first, 0, 1) . mb_substr((string) $last, 0, 1));
+    }
+
+    /**
+     * Google Maps loader for pages with a site map (data-sitemap) when a browser key is set; '' otherwise.
+     * @param array{0: float, 1: float}|null $yard Bias suggestions and the first map view towards the yard.
+     */
+    public static function mapsScripts(string $body, ?string $key, ?array $yard): string
+    {
+        if ($key === null || $key === '' || !str_contains($body, 'data-sitemap')) {
+            return '';
+        }
+        $cfg = wp_json_encode(['key' => $key, 'yard' => $yard], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES);
+        $src = esc_url(Plugin::url('assets/site-map.js') . '?v=' . CANPAS_FLEET_VERSION);
+        return "\n<script>window.CF_MAPS={$cfg};</script>\n<script src=\"{$src}\" defer></script>";
     }
 
     public static function css(): string
@@ -276,6 +294,14 @@ h3.cat{margin:20px 0 4px;font-size:13px;font-weight:600;letter-spacing:.06em;tex
 .items .table-wrap{margin:0}.items th,.items td{padding-left:8px;padding-right:8px}
 input.qty{width:96px;height:36px;padding:0 10px;border:1px solid var(--line-2);border-radius:6px;font:inherit;text-align:right}
 .field small{font-size:12px}
+[data-sitemap]{position:relative}
+.sitemap-list{position:absolute;z-index:30;left:0;right:0;top:62px;margin:0;padding:4px 0;list-style:none;background:#fff;border:1px solid var(--line-2);border-radius:6px;box-shadow:0 8px 24px rgba(20,29,48,.14);max-height:280px;overflow:auto}
+.sitemap-list li{padding:9px 12px;cursor:pointer;line-height:1.35}.sitemap-list li small{display:block;color:var(--muted)}
+.sitemap-list li[aria-selected=true],.sitemap-list li:hover{background:#F1F3F8}
+.sitemap-list .sitemap-credit{padding:6px 12px;font-size:11px;color:var(--muted);cursor:default;background:none}
+.sitemap{position:relative;margin-top:8px;height:260px;border:1px solid var(--line-2);border-radius:8px;overflow:hidden;background:#EEF0F4}
+.sitemap-map{position:absolute;inset:0}
+.sitemap-pin{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-28px 0 0 -14px;pointer-events:none;background:var(--accent);border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .form-actions button[disabled]{opacity:.5;cursor:not-allowed}
 .head-row{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}.head-row h1{margin:0}
 .mbar,.mwho,.nav-scrim,.tabbar{display:none}
@@ -340,7 +366,7 @@ details.upload .form{padding:16px;border:1px solid var(--line);border-radius:8px
 .tags li{font-size:12px;padding:6px 0}
 textarea.mono-area{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.55;height:auto;padding:10px 12px}
 .field textarea{height:auto;padding:8px 10px}
-@media (max-width:720px){.field input[type=file],.inline-form select{font-size:16px}.req-head{align-items:flex-start;flex-direction:column;gap:6px}}
+@media (max-width:720px){.sitemap{height:220px}.sitemap-list li{padding:12px;min-height:44px}.field input[type=file],.inline-form select{font-size:16px}.req-head{align-items:flex-start;flex-direction:column;gap:6px}}
 .ops-block+.ops-block{margin-top:12px}.card h3.sub{font-size:13px;font-weight:600;margin:8px 0 8px;color:var(--ink-2)}
 .unit-list{display:flex;flex-wrap:wrap;gap:8px}.unit-pick{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;padding:0 10px;height:38px;font-size:13px;cursor:pointer}
 .unit-pick input{width:16px;height:16px;margin:0}
