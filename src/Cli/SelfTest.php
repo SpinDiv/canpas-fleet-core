@@ -28,7 +28,9 @@ use Canpas\Fleet\Domain\Settings;
 use Canpas\Fleet\Domain\Trips;
 use Canpas\Fleet\Domain\Yard;
 use Canpas\Fleet\Domain\Stock;
+use Canpas\Fleet\Portal\Layout;
 use Canpas\Fleet\Portal\Nav;
+use Canpas\Fleet\Portal\Screens\OrdersScreen;
 use Canpas\Fleet\Roles\Roles;
 use Canpas\Fleet\Support\Db;
 use Canpas\Fleet\Support\DomainError;
@@ -157,6 +159,7 @@ final class SelfTest
             self::milestone5($sfx, $admin, $dispatcher, $custA, $userB);
             self::milestoneProfile($sfx, $admin, $dispatcher, $custA, $userB, $mk, $users, $companyB);
             self::milestoneQuotes($sfx, $admin, $dispatcher, $custA, $userB, $mk, $users);
+            self::milestoneMaps();
         } catch (\Throwable $e) {
             self::check('Self-test ran to completion', false, get_class($e) . ': ' . $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine());
         } finally {
@@ -1175,6 +1178,23 @@ final class SelfTest
             remove_filter('pre_wp_mail', $capture, 10);
             $savedSettings === null ? delete_option(Settings::OPTION) : update_option(Settings::OPTION, $savedSettings, false);
         }
+    }
+
+    /** Site address search with a map: same posted fields, map only with a browser key. */
+    private static function milestoneMaps(): void
+    {
+        $with = OrdersScreen::siteFields(true, true);
+        $without = OrdersScreen::siteFields(true, false);
+        self::check('Site fields post the same address and location fields with the map on',
+            str_contains($with, 'name="site_address"') && str_contains($with, 'name="site_coords"') && str_contains($with, 'data-sitemap'));
+        self::check('Site fields without a Google key show no map', !str_contains($without, 'data-sitemap') && str_contains($without, 'name="site_coords"'));
+        $page = '<form>' . $with . '</form>';
+        $scripts = Layout::mapsScripts($page, 'test-key', [14.43, 120.94]);
+        self::check('The map script loads on a page with a map when a browser key is set',
+            str_contains($scripts, 'site-map.js') && str_contains($scripts, '"key":"test-key"') && str_contains($scripts, '14.43'));
+        self::check('No map script without a browser key', Layout::mapsScripts($page, null, null) === '' && Layout::mapsScripts($page, '', null) === '');
+        self::check('No map script on pages without a map', Layout::mapsScripts('<form>' . $without . '</form>', 'test-key', null) === '');
+        self::check('The key is escaped inside the page script', !str_contains(Layout::mapsScripts($page, '</script><b>', null), '</script><b>'));
     }
 
     private static function check(string $name, bool $ok, string $detail = ''): void
