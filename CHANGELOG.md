@@ -4,6 +4,7 @@
 
 - **Site address search with a map.** On Book a truck and Rent equipment (delivery), typing the site address suggests places in the Philippines, nearest the yard first. Picking one shows a map under the field and fills in the latitude and longitude. Moving or tapping the map moves the pin and updates the coordinates; typing coordinates moves the map.
 - Works without Google too: with no browser key, a blocked script or a refused key, the form keeps the plain address and coordinates fields.
+- **Road distances from Google.** Quotes now use the actual driving distance yard → site → yard (Google Routes, two one-way routes) instead of the straight-line estimate. Estimates remain the fallback if Google does not answer.
 - Settings shows whether the Google browser key (address search and map) and server key (road distances) are on.
 
 ## 0.8.0 — 2026-11-13
