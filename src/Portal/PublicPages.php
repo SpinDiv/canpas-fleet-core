@@ -164,8 +164,8 @@ HTML;
     private static function css(): string
     {
         return <<<'CSS'
-.auth{min-height:100vh;display:flex;flex-wrap:wrap}
-.auth-brand{flex:1 1 480px;background:var(--navy);color:#fff;padding:56px 64px;display:flex;flex-direction:column;justify-content:space-between;gap:48px}
+.auth{min-height:100vh;display:flex}
+.auth-brand{flex:13 1 0;min-width:0;background:var(--navy);color:#fff;padding:56px 64px;display:flex;flex-direction:column;justify-content:space-between;gap:48px}
 .auth-brand-top{display:flex;flex-direction:column;align-items:flex-start;gap:10px}.auth-brand-top img{height:48px;width:auto}
 .auth-brand-top span{font-size:12px;color:var(--navy-muted);letter-spacing:.08em;text-transform:uppercase}
 .auth-pitch{max-width:460px;display:flex;flex-direction:column;gap:24px}
@@ -173,7 +173,7 @@ HTML;
 .auth-pitch ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:14px;color:var(--navy-ink)}
 .auth-pitch li{display:flex;gap:12px;align-items:flex-start}.auth-pitch svg{flex:none;margin-top:2px}
 .auth-foot{margin:0;font-size:12px;color:var(--navy-muted)}
-.auth-main{flex:1 1 480px;display:flex;align-items:center;justify-content:center;padding:48px 24px;max-width:none}
+.auth-main{flex:7 1 0;display:flex;align-items:center;justify-content:center;padding:48px 24px;max-width:none}
 .auth-card{width:100%;max-width:400px;background:#fff;border-radius:12px;box-shadow:0 1px 2px rgba(20,29,48,.06),0 8px 24px rgba(20,29,48,.08);padding:40px;display:flex;flex-direction:column;gap:18px}
 .auth-card.wide{max-width:520px}
 .auth-logo{height:40px;width:auto;align-self:flex-start}
@@ -194,6 +194,7 @@ legend{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:upperc
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .field input[type=file]{height:auto;padding:8px}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+@media (min-width:1025px){.auth-main{min-width:448px}.auth-main:has(.auth-card.wide){min-width:600px}}
 @media (max-width:1024px){.auth-brand{display:none}.auth-main{flex:1 1 100%;min-height:100vh;min-height:100dvh;align-items:center;justify-content:center;padding:32px 16px}}
 @media (max-width:820px){.auth-card{padding:24px}.two{grid-template-columns:1fr}.auth-main{padding:24px 16px}}
 CSS;

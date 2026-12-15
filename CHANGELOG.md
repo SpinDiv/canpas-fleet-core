@@ -4,6 +4,7 @@
 
 - **Per-site brand.** The portal, sign-in pages, WordPress login, emails and PDFs now take their name, logos, colours and font from the site's brand. Choose it with `wp option update cf_brand kaya` (or `define('CANPAS_FLEET_BRAND', 'kaya')` in wp-config.php). A site that sets nothing keeps the Canpas look exactly as before.
 - **Kaya brand** (kaya.ph): Block K logo, Kaya Green sidebar with a Site Yellow edge on the active page, Sand background, Space Grotesk. Logos and icons are in `assets/brands/kaya/`.
+- Sign-in and sign-up pages: wider brand panel (about 65/35), no wrapping, and a minimum form width on large screens.
 - Messages such as "Please contact Canpas" now use the brand's name. Two labels are now brand-neutral: "Portal sign-in" and "Waiting to be checked".
 
 ## 0.8.1 — 2026-11-28
