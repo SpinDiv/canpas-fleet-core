@@ -69,11 +69,11 @@ final class Signature
         $folder = trim(preg_replace('/[^a-z0-9\/_-]/', '', strtolower($folder)) ?? '', '/');
         $dir = trailingslashit(CANPAS_FLEET_PRIVATE_DIR) . $folder;
         if (!is_dir($dir) && !wp_mkdir_p($dir)) {
-            throw new DomainError('storage_unavailable', 'Files cannot be saved right now. Please contact Canpas.');
+            throw new DomainError('storage_unavailable', 'Files cannot be saved right now. Please contact ' . \Canpas\Fleet\Support\Brand::name() . '.');
         }
         $rel = $folder . '/sig-' . bin2hex(random_bytes(12)) . '.png';
         if (!imagepng($im, trailingslashit(CANPAS_FLEET_PRIVATE_DIR) . $rel)) {
-            throw new DomainError('storage_unavailable', 'Files cannot be saved right now. Please contact Canpas.');
+            throw new DomainError('storage_unavailable', 'Files cannot be saved right now. Please contact ' . \Canpas\Fleet\Support\Brand::name() . '.');
         }
         @chmod(trailingslashit(CANPAS_FLEET_PRIVATE_DIR) . $rel, 0600);
         return $rel;

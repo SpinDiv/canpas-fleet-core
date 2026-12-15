@@ -35,17 +35,17 @@ final class CompanyProfileScreen
             . '<dt>TIN</dt><dd class="num">' . Ui::e((string) $c['tin']) . '</dd>'
             . '<dt>Registered address</dt><dd>' . Ui::e((string) $c['address']) . '</dd></dl>';
         if ($pending) {
-            $dl .= '<div class="callout info"><b>Waiting for Canpas review</b> (sent ' . Ui::e(Ui::when($pending['requested_at'])) . '):<br>' . self::changeLines($pending['changes'])
-                . ($isAdmin ? '<div class="row-actions" style="margin-top:8px">' . Ui::action('Cancel this change', "company-profile/changes/{$pending['id']}/cancel", '', 'Cancel the change waiting for Canpas?') . '</div>' : '') . '</div>';
+            $dl .= '<div class="callout info"><b>Waiting for ' . \Canpas\Fleet\Support\Brand::name() . ' review</b> (sent ' . Ui::e(Ui::when($pending['requested_at'])) . '):<br>' . self::changeLines($pending['changes'])
+                . ($isAdmin ? '<div class="row-actions" style="margin-top:8px">' . Ui::action('Cancel this change', "company-profile/changes/{$pending['id']}/cancel", '', 'Cancel the change waiting for ' . \Canpas\Fleet\Support\Brand::name() . '?') . '</div>' : '') . '</div>';
         } elseif ($isAdmin) {
             $dl .= '<details class="upload"' . ((string) $c['structure'] === '' ? ' open' : '') . '><summary>Request a change</summary>'
-                . '<p class="muted small">Canpas checks changes to these details before they are used on quotations, bills and agreements. Fill in only what changes.</p>'
+                . '<p class="muted small">' . \Canpas\Fleet\Support\Brand::name() . ' checks changes to these details before they are used on quotations, bills and agreements. Fill in only what changes.</p>'
                 . '<form class="form" data-endpoint="company-profile/changes" novalidate><div class="form-grid">'
                 . '<div class="field"><label for="ch-name">New company name</label><input id="ch-name" name="name" maxlength="191" placeholder="' . esc_attr($c['name']) . '"></div>'
                 . '<div class="field"><label for="ch-structure">Business structure</label><select id="ch-structure" name="structure"><option value="">No change</option>' . self::options(CompanyProfile::STRUCTURES, '') . '</select></div>'
                 . '<div class="field"><label for="ch-tin">New TIN</label><input id="ch-tin" name="tin" inputmode="numeric" placeholder="' . esc_attr((string) $c['tin']) . '"></div>'
                 . '<div class="field wide"><label for="ch-address">New registered address</label><input id="ch-address" name="address" maxlength="255"></div>'
-                . '</div><p class="form-error" role="alert" hidden></p><div class="form-actions"><button class="btn primary" type="submit">Send to Canpas</button></div></form></details>';
+                . '</div><p class="form-error" role="alert" hidden></p><div class="form-actions"><button class="btn primary" type="submit">Send to ' . \Canpas\Fleet\Support\Brand::name() . '</button></div></form></details>';
         }
 
         // Contact details.
@@ -55,7 +55,7 @@ final class CompanyProfileScreen
                 . Ui::field('contact_phone', 'Phone', 'text', true, $c['contact_phone'])
                 . Ui::field('contact_email', 'Contact email', 'email', true, $c['contact_email'])
                 . Ui::field('website', 'Website', 'text', false, $c['website'])
-                . '</div><p class="form-error" role="alert" hidden></p><p class="muted small">These change straight away. Canpas is told what changed.</p><div class="form-actions"><button class="btn primary" type="submit">Save contact details</button></div></form>'
+                . '</div><p class="form-error" role="alert" hidden></p><p class="muted small">These change straight away. ' . \Canpas\Fleet\Support\Brand::name() . ' is told what changed.</p><div class="form-actions"><button class="btn primary" type="submit">Save contact details</button></div></form>'
             : '<dl class="dl"><dt>Contact person</dt><dd>' . Ui::e((string) $c['contact_name']) . '</dd><dt>Phone</dt><dd>' . Ui::e((string) $c['contact_phone']) . '</dd>'
                 . '<dt>Email</dt><dd>' . Ui::e((string) $c['contact_email']) . '</dd><dt>Website</dt><dd>' . Ui::e((string) $c['website']) . '</dd></dl>'
                 . '<p class="muted small">Your company admin can change these.</p>';
@@ -80,7 +80,7 @@ final class CompanyProfileScreen
             return '';
         }
         return '<div class="callout warn"><b>Complete your company profile to request special rates.</b> Still needed: '
-            . Ui::e(self::andList($r['missing'])) . '. Documents must be checked by Canpas and not expired.'
+            . Ui::e(self::andList($r['missing'])) . '. Documents must be checked by ' . \Canpas\Fleet\Support\Brand::name() . ' and not expired.'
             . ($withLink ? ' <a href="' . esc_url(Router::url('company-profile')) . '">Open Company profile</a>' : '') . '</div>';
     }
 
@@ -91,7 +91,7 @@ final class CompanyProfileScreen
         foreach (CompanyProfile::documents($actor, $companyId) as $d) {
             $state = match ($d['state']) {
                 'approved' => Ui::pill('active', 'Approved'),
-                'pending' => Ui::pill('pending', 'Waiting for Canpas'),
+                'pending' => Ui::pill('pending', 'Waiting for ' . \Canpas\Fleet\Support\Brand::name()),
                 'rejected' => Ui::pill('suspended', 'Not accepted'),
                 'expired' => Ui::pill('suspended', 'Expired'),
                 'no_expiry' => Ui::pill('pending', 'No expiry date — upload the current one'),
@@ -117,7 +117,7 @@ final class CompanyProfileScreen
             $need['sec'] = CompanyProfile::KINDS['sec'];
         }
         $html = '<p class="muted small">' . ($structure === '' ? ($staff ? 'Business structure not set yet. ' : 'Set your business structure first (Request a change above). ') : '')
-            . 'Needed: ' . Ui::e(implode(' and ', $need)) . '. Canpas checks each one. Opening a document is recorded.</p>'
+            . 'Needed: ' . Ui::e(implode(' and ', $need)) . '. ' . \Canpas\Fleet\Support\Brand::name() . ' checks each one. Opening a document is recorded.</p>'
             . Ui::table(['Document', 'Expires', 'Status', ''], $rows, 'No documents yet.');
         if ($canUpload) {
             $html .= '<details class="upload"' . ($rows === [] ? ' open' : '') . '><summary>Upload a document</summary>'

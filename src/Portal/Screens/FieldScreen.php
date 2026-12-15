@@ -64,7 +64,7 @@ final class FieldScreen
         $nav = $lat && $lng
             ? '<div class="map-btns"><a class="btn big" href="' . esc_url('https://www.google.com/maps/dir/?api=1&destination=' . rawurlencode($lat . ',' . $lng)) . '" target="_blank" rel="noopener">Google Maps</a>'
               . '<a class="btn big" href="' . esc_url('https://waze.com/ul?ll=' . rawurlencode($lat . ',' . $lng) . '&navigate=yes') . '" target="_blank" rel="noopener">Waze</a></div>'
-              . '<p class="muted small" style="margin:6px 0 0">Directions to ' . ($toYard ? 'the Canpas yard' : 'the site') . '.</p>'
+              . '<p class="muted small" style="margin:6px 0 0">Directions to ' . ($toYard ? 'the ' . \Canpas\Fleet\Support\Brand::name() . ' yard' : 'the site') . '.</p>'
             : '';
         $what = Db::value(Db::prepare('SELECT GROUP_CONCAT(CONCAT(qty, \' × \', description) ORDER BY sort SEPARATOR \'\n\') FROM ' . Db::t('order_lines') . ' WHERE order_id = UNHEX(%s) AND line_type <> %s', $o['id'], 'delivery'));
         $info = '<dl class="dl">'

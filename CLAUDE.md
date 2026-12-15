@@ -28,4 +28,5 @@ Truck and equipment rental system for Canpas Philippines, built by Spindiv Kinet
 4. Commit as Jose Ramon Catanjal; no co-author lines.
 
 ## UI standard
+Brand (name, logos, colours, font) comes from `Support\Brand`, chosen per site by the `cf_brand` option (default `canpas`); never hard-code a brand colour, logo path or the word Canpas in user-facing text. The values below are the Canpas defaults.
 Work Sans; body 14px, tables 13px, labels 12px, page title 22px; 4px spacing grid; navy sidebar `#141D30`; phone screens use 16px inputs and 44px tap targets.

@@ -46,13 +46,13 @@ final class Files
         $folder = trim(preg_replace('/[^a-z0-9\/_-]/', '', strtolower($folder)) ?? '', '/');
         $dir = self::base() . $folder;
         if (!is_dir($dir) && !wp_mkdir_p($dir)) {
-            throw new DomainError('storage_unavailable', 'Files cannot be saved right now. Please contact Canpas.');
+            throw new DomainError('storage_unavailable', 'Files cannot be saved right now. Please contact ' . \Canpas\Fleet\Support\Brand::name() . '.');
         }
         @chmod($dir, 0700);
         $rel = $folder . '/' . bin2hex(random_bytes(16)) . '.' . self::ALLOWED[$mime];
         $ok = is_uploaded_file($tmp) ? move_uploaded_file($tmp, self::base() . $rel) : copy($tmp, self::base() . $rel);
         if (!$ok) {
-            throw new DomainError('storage_unavailable', 'Files cannot be saved right now. Please contact Canpas.');
+            throw new DomainError('storage_unavailable', 'Files cannot be saved right now. Please contact ' . \Canpas\Fleet\Support\Brand::name() . '.');
         }
         @chmod(self::base() . $rel, 0600);
         $name = sanitize_file_name(basename((string) ($upload['name'] ?? 'file.' . self::ALLOWED[$mime])));

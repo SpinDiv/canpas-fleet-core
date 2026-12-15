@@ -59,7 +59,8 @@ final class PublicPages
         $action = esc_url(site_url('wp-login.php', 'login_post'));
         $lost = esc_url(wp_lostpassword_url());
         $register = esc_url(Router::url('register'));
-        $logoColor = esc_url(Plugin::url('assets/logo-color.png'));
+        $logoColor = esc_url(\Canpas\Fleet\Support\Brand::assetUrl('logo-color.png'));
+        $brandName = esc_html(\Canpas\Fleet\Support\Brand::name());
         $redirectE = esc_attr($redirect);
 
         $notice = '';
@@ -71,7 +72,7 @@ final class PublicPages
 
         $form = <<<HTML
 <form class="auth-card" method="post" action="{$action}">
-  <img class="auth-logo" src="{$logoColor}" alt="Canpas" width="134" height="40">
+  <img class="auth-logo" src="{$logoColor}" alt="{$brandName}" width="134" height="40">
   <div class="auth-title"><h2>Sign in</h2><p>Use the email address registered to your account.</p></div>
   {$notice}
   <div class="field"><label for="user_login">Email</label>
@@ -86,7 +87,7 @@ final class PublicPages
   <button type="submit" class="btn primary block">Sign in</button>
   <div class="or"><span>New customer?</span></div>
   <a class="btn block" href="{$register}">Request a company account</a>
-  <p class="fine">Canpas staff: after your password you will be asked for the 6-digit code from your authenticator app.</p>
+  <p class="fine">{$brandName} staff: after your password you will be asked for the 6-digit code from your authenticator app.</p>
 </form>
 HTML;
         self::shell('Sign in', $form);
@@ -95,11 +96,12 @@ HTML;
     public static function registerPage(): void
     {
         $login = esc_url(Router::url('login'));
-        $logoColor = esc_url(Plugin::url('assets/logo-color.png'));
+        $logoColor = esc_url(\Canpas\Fleet\Support\Brand::assetUrl('logo-color.png'));
+        $brandName = esc_html(\Canpas\Fleet\Support\Brand::name());
         $form = <<<HTML
 <form class="auth-card wide" data-endpoint="signup" data-after="message" enctype="multipart/form-data" novalidate>
-  <img class="auth-logo" src="{$logoColor}" alt="Canpas" width="134" height="40">
-  <div class="auth-title"><h2>Request a company account</h2><p>Canpas reviews every request, usually within one working day. You can book once your company is approved.</p></div>
+  <img class="auth-logo" src="{$logoColor}" alt="{$brandName}" width="134" height="40">
+  <div class="auth-title"><h2>Request a company account</h2><p>{$brandName} reviews every request, usually within one working day. You can book once your company is approved.</p></div>
   <fieldset><legend>Company</legend>
     <div class="field"><label for="company_name">Registered company name</label><input id="company_name" name="company_name" required maxlength="191" autocomplete="organization"></div>
     <div class="two">
@@ -113,7 +115,7 @@ HTML;
     </div>
     <div class="field"><label for="permit">Business (Mayor's) permit</label>
       <input id="permit" name="permit" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/*" required>
-      <small>PDF or photo, up to 10 MB. Only Canpas staff can see it. You can add your DTI or SEC registration from Company profile once approved.</small></div>
+      <small>PDF or photo, up to 10 MB. Only {$brandName} staff can see it. You can add your DTI or SEC registration from Company profile once approved.</small></div>
   </fieldset>
   <fieldset><legend>Your sign-in</legend>
     <div class="field"><label for="contact_name">Your full name</label><input id="contact_name" name="contact_name" required autocomplete="name"></div>
@@ -126,7 +128,7 @@ HTML;
   <div class="hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
   <p class="form-error" role="alert" hidden></p>
   <button type="submit" class="btn primary block">Send request</button>
-  <p class="fine">By sending this request you agree that Canpas keeps your company details and documents to manage your rentals, as required by the Data Privacy Act. Already have an account? <a href="{$login}">Sign in</a>.</p>
+  <p class="fine">By sending this request you agree that {$brandName} keeps your company details and documents to manage your rentals, as required by the Data Privacy Act. Already have an account? <a href="{$login}">Sign in</a>.</p>
 </form>
 HTML;
         self::shell('Request a company account', $form);
@@ -134,13 +136,15 @@ HTML;
 
     private static function shell(string $title, string $card): void
     {
-        $logoWhite = esc_url(Plugin::url('assets/logo-white.png'));
+        $logoWhite = esc_url(\Canpas\Fleet\Support\Brand::assetUrl('logo-white.png'));
+        $brandName = esc_html(\Canpas\Fleet\Support\Brand::name());
+        $brandOwner = esc_html(\Canpas\Fleet\Support\Brand::profile()['owner']);
         $year = gmdate('Y');
         $check = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#7FD0A6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>';
         $body = <<<HTML
 <div class="auth">
   <section class="auth-brand">
-    <div class="auth-brand-top"><img src="{$logoWhite}" alt="Canpas" width="160" height="48"><span>Fleet &amp; Equipment Portal</span></div>
+    <div class="auth-brand-top"><img src="{$logoWhite}" alt="{$brandName}" width="160" height="48"><span>Fleet &amp; Equipment Portal</span></div>
     <div class="auth-pitch">
       <p class="auth-headline">Book trucks and equipment. Track every delivery and return.</p>
       <ul>
@@ -149,7 +153,7 @@ HTML;
         <li>{$check}<span>Agreements, IDs and statements kept privately in one place.</span></li>
       </ul>
     </div>
-    <p class="auth-foot">© {$year} Canpas Philippines · Private system for approved customers and Canpas staff</p>
+    <p class="auth-foot">© {$year} {$brandOwner} · Private system for approved customers and {$brandName} staff</p>
   </section>
   <main id="main" class="auth-main">{$card}</main>
 </div>
@@ -161,14 +165,14 @@ HTML;
     {
         return <<<'CSS'
 .auth{min-height:100vh;display:flex;flex-wrap:wrap}
-.auth-brand{flex:1 1 480px;background:var(--navy);color:#E7ECF5;padding:56px 64px;display:flex;flex-direction:column;justify-content:space-between;gap:48px}
+.auth-brand{flex:1 1 480px;background:var(--navy);color:#fff;padding:56px 64px;display:flex;flex-direction:column;justify-content:space-between;gap:48px}
 .auth-brand-top{display:flex;flex-direction:column;align-items:flex-start;gap:10px}.auth-brand-top img{height:48px;width:auto}
-.auth-brand-top span{font-size:12px;color:#9AA6BC;letter-spacing:.08em;text-transform:uppercase}
+.auth-brand-top span{font-size:12px;color:var(--navy-muted);letter-spacing:.08em;text-transform:uppercase}
 .auth-pitch{max-width:460px;display:flex;flex-direction:column;gap:24px}
 .auth-headline{margin:0;font-size:32px;line-height:1.2;font-weight:600;color:#fff}
-.auth-pitch ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:14px;color:#C9D2E3}
+.auth-pitch ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:14px;color:var(--navy-ink)}
 .auth-pitch li{display:flex;gap:12px;align-items:flex-start}.auth-pitch svg{flex:none;margin-top:2px}
-.auth-foot{margin:0;font-size:12px;color:#8592A8}
+.auth-foot{margin:0;font-size:12px;color:var(--navy-muted)}
 .auth-main{flex:1 1 480px;display:flex;align-items:center;justify-content:center;padding:48px 24px;max-width:none}
 .auth-card{width:100%;max-width:400px;background:#fff;border-radius:12px;box-shadow:0 1px 2px rgba(20,29,48,.06),0 8px 24px rgba(20,29,48,.08);padding:40px;display:flex;flex-direction:column;gap:18px}
 .auth-card.wide{max-width:520px}

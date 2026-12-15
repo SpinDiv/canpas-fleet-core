@@ -38,11 +38,11 @@ final class QuotesScreen
         if ($o['status'] === 'quote_requested') {
             if ($canPrice) {
                 $html .= self::priceForm($actor, $o);
-                $actions .= Ui::action('Decline request', "orders/{$o['id']}/quote-decline", 'danger', '', 'Why can Canpas not offer a special rate? The customer sees this reason.');
+                $actions .= Ui::action('Decline request', "orders/{$o['id']}/quote-decline", 'danger', '', 'Why can ' . \Canpas\Fleet\Support\Brand::name() . ' not offer a special rate? The customer sees this reason.');
             } elseif ($actor->isStaff()) {
-                $html .= '<p class="callout info">Waiting for the Canpas admin to price this quotation. The normal price is shown above.</p>';
+                $html .= '<p class="callout info">Waiting for the ' . \Canpas\Fleet\Support\Brand::name() . ' admin to price this quotation. The normal price is shown above.</p>';
             } else {
-                $html .= '<p class="callout info">Canpas is preparing your special-rate quotation. You will get an email as soon as it is ready.</p>';
+                $html .= '<p class="callout info">' . \Canpas\Fleet\Support\Brand::name() . ' is preparing your special-rate quotation. You will get an email as soon as it is ready.</p>';
             }
         }
         if ($offer !== null && $o['status'] !== 'quote_requested') {
@@ -52,20 +52,20 @@ final class QuotesScreen
             }
             $html .= self::comparison($lines, (float) $offer['normal_total'], (float) $offer['total'], (float) $offer['deposit']);
             if ($offer['note']) {
-                $html .= '<p><b>Note from Canpas:</b> ' . Ui::e((string) $offer['note']) . '</p>';
+                $html .= '<p><b>Note from ' . \Canpas\Fleet\Support\Brand::name() . ':</b> ' . Ui::e((string) $offer['note']) . '</p>';
             }
             $html .= '<p><a class="btn" href="' . esc_url(add_query_arg(['quote' => $o['id'], 'round' => (int) $offer['round']], Router::url('file'))) . '" target="_blank" rel="noopener">Download quotation (PDF)</a></p>';
             if ($o['status'] === 'quoted') {
                 $html .= \Canpas\Fleet\Support\PayInfo::html((string) $o['ref']);
             }
             if ($o['status'] === 'quoted' && $canPrice) {
-                $actions .= Ui::action('Withdraw quotation', "orders/{$o['id']}/quote-decline", 'danger', '', 'Why is Canpas withdrawing this quotation? The customer sees this reason.');
+                $actions .= Ui::action('Withdraw quotation', "orders/{$o['id']}/quote-decline", 'danger', '', 'Why is ' . \Canpas\Fleet\Support\Brand::name() . ' withdrawing this quotation? The customer sees this reason.');
             }
             if ($o['status'] === 'quoted') {
                 if ($isAdmin) {
                     $accepted = array_filter(Quotes::rounds($actor, $o['id']), static fn($r) => $r['kind'] === 'accept') !== [];
                     $actions .= Ui::action('Decline', "orders/{$o['id']}/quote-decline", 'danger', '', 'Why are you declining? (optional)')
-                        . ($accepted ? '' : Ui::action('Ask for a better price', "orders/{$o['id']}/quote-counter", '', '', 'What price are you hoping for? Canpas sees this note.'))
+                        . ($accepted ? '' : Ui::action('Ask for a better price', "orders/{$o['id']}/quote-counter", '', '', 'What price are you hoping for? ' . \Canpas\Fleet\Support\Brand::name() . ' sees this note.'))
                         . Ui::action('Accept quotation', "orders/{$o['id']}/quote-accept", 'primary', "Accept quotation {$o['ref']} at " . Ui::money($offer['total']) . '? It becomes your held order.');
                 } elseif (!$actor->isStaff()) {
                     $html .= '<p class="muted small">Your company admin can accept this quotation, decline it or ask for a better price.</p>';

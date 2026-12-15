@@ -15,8 +15,6 @@ use Canpas\Fleet\Plugin;
  */
 final class Mail
 {
-    private const NAVY = '#141D30';
-    private const ORANGE = '#C2410C';
     private const INK = '#1B2333';
     private const MUTED = '#5B6475';
 
@@ -58,7 +56,7 @@ final class Mail
     /** @param list<string> $paragraphs */
     private static function html(array $paragraphs, ?array $button, array $opts): string
     {
-        $logo = esc_url(Plugin::url('assets/logo-white.png'));
+        $logo = esc_url(\Canpas\Fleet\Support\Brand::assetUrl('logo-white.png'));
         $body = '';
         if (($opts['title'] ?? '') !== '') {
             $body .= '<h1 style="margin:0 0 16px;font-size:20px;line-height:1.3;color:' . self::INK . ';font-weight:700">' . esc_html($opts['title']) . '</h1>';
@@ -75,7 +73,7 @@ final class Mail
             $body .= '<p style="margin:0 0 14px;font-size:14px;line-height:1.55;color:' . self::INK . '">' . nl2br(esc_html($p)) . '</p>';
         }
         if ($button) {
-            $body .= '<p style="margin:22px 0 6px"><a href="' . esc_url($button['href']) . '" style="display:inline-block;background:' . self::ORANGE . ';color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:12px 20px;border-radius:6px">'
+            $body .= '<p style="margin:22px 0 6px"><a href="' . esc_url($button['href']) . '" style="display:inline-block;background:' . \Canpas\Fleet\Support\Brand::color('accent') . ';color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:12px 20px;border-radius:6px">'
                 . esc_html($button['label']) . '</a></p>';
         }
         $s = Settings::all();
@@ -83,14 +81,14 @@ final class Mail
             . nl2br(esc_html((string) $s['company_address'])) . '<br>'
             . esc_html(trim((string) $s['company_phone'] . ' · ' . (string) $s['company_email'], ' ·')) . '<br>'
             . ($s['company_tin'] !== '' ? 'TIN ' . esc_html((string) $s['company_tin']) . '<br>' : '')
-            . '<span style="color:#8A93A3">Replies to this email go to the Canpas office.</span>';
+            . '<span style="color:#8A93A3">Replies to this email go to the ' . esc_html(\Canpas\Fleet\Support\Brand::name()) . ' office.</span>';
 
         return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>'
             . '<body style="margin:0;background:#F3F5F9;font-family:Arial,Helvetica,sans-serif">'
             . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">'
             . '<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:8px;overflow:hidden;border:1px solid #E3E7EE">'
-            . '<tr><td style="background:' . self::NAVY . ';padding:20px 28px"><img src="' . $logo . '" alt="Canpas" height="32" style="height:32px;width:auto;display:block;border:0"></td></tr>'
-            . '<tr><td style="height:4px;background:' . self::ORANGE . ';font-size:0;line-height:0">&nbsp;</td></tr>'
+            . '<tr><td style="background:' . \Canpas\Fleet\Support\Brand::color('navy') . ';padding:20px 28px"><img src="' . $logo . '" alt="' . esc_attr(\Canpas\Fleet\Support\Brand::name()) . '" height="32" style="height:32px;width:auto;display:block;border:0"></td></tr>'
+            . '<tr><td style="height:4px;background:' . \Canpas\Fleet\Support\Brand::color('edge') . ';font-size:0;line-height:0">&nbsp;</td></tr>'
             . '<tr><td style="padding:28px 28px 18px">' . $body . '</td></tr>'
             . '<tr><td style="padding:18px 28px 22px;border-top:1px solid #E3E7EE;font-size:12px;line-height:1.6;color:' . self::MUTED . '">' . $footer . '</td></tr>'
             . '</table></td></tr></table></body></html>';

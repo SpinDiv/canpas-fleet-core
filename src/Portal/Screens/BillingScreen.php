@@ -35,13 +35,13 @@ final class BillingScreen
         $inv = Billing::forOrder((string) $o['id']);
         if ($inv === null) {
             if (!$staff) {
-                return Ui::card('Final bill', '<p class="muted" style="margin:0">Canpas is preparing your final bill. You will get an email when it is ready.</p>');
+                return Ui::card('Final bill', '<p class="muted" style="margin:0">' . \Canpas\Fleet\Support\Brand::name() . ' is preparing your final bill. You will get an email when it is ready.</p>');
             }
             return Ui::card('Final bill', '<p style="margin:0 0 12px">The order is back. Work out the final bill from the return: actual km, late days, fuel, damage, missing items and tolls, at the rates booked.</p>'
                 . ($settle ? Ui::action('Work out the final bill', "orders/{$o['id']}/bill", 'primary') : '<p class="muted small">An admin makes the final bill.</p>'));
         }
         if ($inv['status'] === 'draft' && !$staff) {
-            return Ui::card('Final bill', '<p class="muted" style="margin:0">Canpas is preparing your final bill. You will get an email when it is ready.</p>');
+            return Ui::card('Final bill', '<p class="muted" style="margin:0">' . \Canpas\Fleet\Support\Brand::name() . ' is preparing your final bill. You will get an email when it is ready.</p>');
         }
         $full = Billing::get($actor, $inv['id']);
         $draft = $inv['status'] === 'draft';
@@ -104,7 +104,7 @@ final class BillingScreen
             $refund = Payments::refundable($o);
             if ($refund > 0) {
                 $parts[] = $settle ? self::moneyForm("orders/{$o['id']}/refund", 'Record the refund paid to the customer', $refund, true, false)
-                    : '<div class="callout info">Canpas will refund ' . Ui::e(Ui::money($refund)) . ' of your deposit.</div>';
+                    : '<div class="callout info">' . \Canpas\Fleet\Support\Brand::name() . ' will refund ' . Ui::e(Ui::money($refund)) . ' of your deposit.</div>';
             }
         }
         $status = $draft ? '<span class="pill warn">Draft — not yet sent</span>' : '<span class="pill ' . ($inv['status'] === 'settled' ? 'good' : 'info') . '">' . Ui::e(Billing::STATUS_LABELS[$inv['status']]) . '</span>';
@@ -120,7 +120,7 @@ final class BillingScreen
         $body = $actor->can('cf_settle_deposits')
             ? '<p style="margin:0 0 12px">This order was ' . Ui::e($o['status']) . ' with ' . Ui::e(Ui::money($refund)) . ' of deposit received. Record the refund (and any amount kept under the agreement, with the reason).</p>'
               . self::moneyForm("orders/{$o['id']}/refund", 'Record the refund', $refund, true, true)
-            : '<p class="muted" style="margin:0">Canpas will contact you about returning your deposit of ' . Ui::e(Ui::money($refund)) . '.</p>';
+            : '<p class="muted" style="margin:0">' . \Canpas\Fleet\Support\Brand::name() . ' will contact you about returning your deposit of ' . Ui::e(Ui::money($refund)) . '.</p>';
         return Ui::card('Deposit refund', $body);
     }
 
@@ -250,7 +250,7 @@ final class BillingScreen
             . Ui::kpi('Billed', Ui::money($st['billed']), 'Final bills issued')
             . Ui::kpi('Paid', Ui::money($st['paid'] + $st['deposits']), 'Deposits ' . Ui::money($st['deposits']) . ' + payments ' . Ui::money($st['paid']))
             . Ui::kpi('Refunded', Ui::money($st['refunded']), 'Deposits returned')
-            . Ui::kpi($st['balance'] > 0 ? 'Balance owed' : 'In credit', Ui::money(abs($st['balance'])), $st['balance'] > 0 ? 'To pay to Canpas' : 'Deposits not yet applied or refunded', $st['balance'] > 0 ? 'warn' : '') . '</div>';
+            . Ui::kpi($st['balance'] > 0 ? 'Balance owed' : 'In credit', Ui::money(abs($st['balance'])), $st['balance'] > 0 ? 'To pay to ' . \Canpas\Fleet\Support\Brand::name() : 'Deposits not yet applied or refunded', $st['balance'] > 0 ? 'warn' : '') . '</div>';
         $rows = [];
         foreach (array_reverse($st['rows']) as $e) {
             $rows[] = [
@@ -262,6 +262,6 @@ final class BillingScreen
             ];
         }
         return $kpis . Ui::card('Account history', Ui::table(['Date', 'What', '>Charge', '>Payment', '>Balance'], $rows, 'No bills or payments yet.')
-            . '<p class="muted small" style="margin-top:12px">Deposits count as payments when received; they are applied to the final bill when it is issued. A negative balance means Canpas holds a deposit not yet billed or refunded. This statement is not an official receipt.</p>');
+            . '<p class="muted small" style="margin-top:12px">Deposits count as payments when received; they are applied to the final bill when it is issued. A negative balance means ' . \Canpas\Fleet\Support\Brand::name() . ' holds a deposit not yet billed or refunded. This statement is not an official receipt.</p>');
     }
 }

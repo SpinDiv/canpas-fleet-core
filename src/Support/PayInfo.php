@@ -46,7 +46,7 @@ final class PayInfo
     {
         $rows = self::lines();
         if ($rows === []) {
-            return 'Please contact Canpas for payment details.';
+            return 'Please contact ' . \Canpas\Fleet\Support\Brand::name() . ' for payment details.';
         }
         $t = '';
         foreach ($rows as [$k, $v]) {
@@ -60,7 +60,7 @@ final class PayInfo
     {
         $rows = self::lines();
         if ($rows === []) {
-            return '<p class="muted small">Ask Canpas for their bank, GCash or Maya details.</p>';
+            return '<p class="muted small">Ask ' . \Canpas\Fleet\Support\Brand::name() . ' for their bank, GCash or Maya details.</p>';
         }
         $h = '<div class="payinfo"><p class="payinfo-title">How to pay</p><dl class="dl">';
         foreach ($rows as [$k, $v]) {

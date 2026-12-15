@@ -81,16 +81,16 @@ final class Router
                 wp_safe_redirect(admin_url());
                 exit;
             }
-            Layout::message('No portal access', 'This account is not set up for the Canpas portal. Please contact Canpas.', 403);
+            Layout::message('No portal access', 'This account is not set up for the ' . \Canpas\Fleet\Support\Brand::name() . ' portal. Please contact ' . \Canpas\Fleet\Support\Brand::name() . '.', 403);
             exit;
         }
 
         if ($actor->role === Roles::PENDING) {
-            Layout::message('Your account is awaiting approval', 'Canpas is reviewing your company details. You will get an email as soon as you can book.');
+            Layout::message('Your account is awaiting approval', \Canpas\Fleet\Support\Brand::name() . ' is reviewing your company details. You will get an email as soon as you can book.');
             exit;
         }
         if (!$actor->companyActive()) {
-            Layout::message('Your company account is on hold', 'Bookings are paused for your company. Please contact Canpas to resolve this.', 403);
+            Layout::message('Your company account is on hold', 'Bookings are paused for your company. Please contact ' . \Canpas\Fleet\Support\Brand::name() . ' to resolve this.', 403);
             exit;
         }
 
@@ -102,7 +102,7 @@ final class Router
         if ($page === 'home') {
             $home = Nav::home($actor);
             if ($home === '') {
-                Layout::message('Welcome to Canpas', 'Your account has no pages yet. Please contact Canpas.');
+                Layout::message('Welcome to ' . \Canpas\Fleet\Support\Brand::name(), 'Your account has no pages yet. Please contact ' . \Canpas\Fleet\Support\Brand::name() . '.');
                 exit;
             }
             $page = $home;

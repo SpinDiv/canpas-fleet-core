@@ -38,7 +38,7 @@ final class CatalogScreen
                 ];
             }
             $body .= self::editor($canEdit, $editing, 'Truck type', 'truck-types', Catalog::fields('truck_type'), [], ['deposit_mode' => 'percent', 'driver_flat_km' => 10, 'active' => 1]);
-            $body .= Ui::card('Truck types', Ui::table(['Type', '>Starting fee', '>Per km', 'Company driver', 'Deposit', '>Trucks', 'Status', ''], $rows, 'Add the kinds of trucks Canpas rents out, with their rates.'));
+            $body .= Ui::card('Truck types', Ui::table(['Type', '>Starting fee', '>Per km', 'Company driver', 'Deposit', '>Trucks', 'Status', ''], $rows, 'Add the kinds of trucks ' . \Canpas\Fleet\Support\Brand::name() . ' rents out, with their rates.'));
             $body .= '<p class="muted small" style="margin-top:12px">Rates are copied onto each order when it is booked. Changing a rate here never changes existing orders. Every change is recorded with who made it.</p>';
         } else {
             $canEdit = $actor->can('cf_manage_fleet');

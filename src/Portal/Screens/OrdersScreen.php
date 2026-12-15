@@ -27,7 +27,7 @@ final class OrdersScreen
     {
         $types = Catalog::truckTypes(true);
         if ($types === []) {
-            Layout::page($actor, 'book-truck', 'Book a truck', Ui::card('', '<p class="empty">No trucks are offered yet. Please contact Canpas.</p>'), 'My account');
+            Layout::page($actor, 'book-truck', 'Book a truck', Ui::card('', '<p class="empty">No trucks are offered yet. Please contact ' . \Canpas\Fleet\Support\Brand::name() . '.</p>'), 'My account');
             return;
         }
         $opts = '';
@@ -46,9 +46,9 @@ final class OrdersScreen
         $form = '<form class="form" data-endpoint="orders/truck" data-after="reload" novalidate><div class="form-grid">'
             . '<div class="field"><label for="f-type">Truck type</label><select id="f-type" name="truck_type_id" required>' . $opts . '</select></div>'
             . self::dateFields()
-            . '<div class="field check"><label><input type="checkbox" name="needs_driver" value="1" checked> Canpas driver drives the truck</label></div>'
+            . '<div class="field check"><label><input type="checkbox" name="needs_driver" value="1" checked> ' . \Canpas\Fleet\Support\Brand::name() . ' driver drives the truck</label></div>'
             . self::siteFields(true)
-            . '<div class="field wide"><label for="f-notes">Notes for Canpas <span class="opt">(optional)</span></label><textarea id="f-notes" name="notes" rows="2" maxlength="500"></textarea></div>'
+            . '<div class="field wide"><label for="f-notes">Notes for ' . \Canpas\Fleet\Support\Brand::name() . ' <span class="opt">(optional)</span></label><textarea id="f-notes" name="notes" rows="2" maxlength="500"></textarea></div>'
             . '</div>'
             . '<div class="quote-box" hidden aria-live="polite"></div>'
             . '<p class="form-error" role="alert" hidden></p>'
@@ -56,8 +56,8 @@ final class OrdersScreen
             . '<div class="form-actions"><button type="button" class="btn" data-quote="quote/truck">Get price</button><button type="submit" class="btn primary" data-needs-quote disabled>Book and hold</button>' . self::quoteRequestButton($actor, 'truck') . '</div>'
             . '</form>';
         $body = '<div class="split">' . Ui::card('Your booking', $form)
-            . Ui::card('Rates', Ui::table(['Truck', '>Starting fee', '>Per km', 'Canpas driver'], $rates)
-                . '<p class="muted small" style="margin-top:12px">Distance is the round trip from the Canpas yard to your site and back.</p>') . '</div>';
+            . Ui::card('Rates', Ui::table(['Truck', '>Starting fee', '>Per km', \Canpas\Fleet\Support\Brand::name() . ' driver'], $rates)
+                . '<p class="muted small" style="margin-top:12px">Distance is the round trip from the ' . \Canpas\Fleet\Support\Brand::name() . ' yard to your site and back.</p>') . '</div>';
         Layout::page($actor, 'book-truck', 'Book a truck', $body, 'My account');
     }
 
@@ -67,7 +67,7 @@ final class OrdersScreen
     {
         $items = Catalog::items(null, true);
         if ($items === []) {
-            Layout::page($actor, 'rent', 'Rent equipment', Ui::card('', '<p class="empty">No equipment is offered yet. Please contact Canpas.</p>'), 'My account');
+            Layout::page($actor, 'rent', 'Rent equipment', Ui::card('', '<p class="empty">No equipment is offered yet. Please contact ' . \Canpas\Fleet\Support\Brand::name() . '.</p>'), 'My account');
             return;
         }
         $today = Db::todayManila()->format('Y-m-d');
@@ -96,17 +96,17 @@ final class OrdersScreen
         }
         $form = '<form class="form" data-endpoint="orders/equipment" data-after="reload" novalidate>'
             . '<div class="form-grid">' . self::dateFields()
-            . '<div class="field"><label for="f-ful">Delivery</label><select id="f-ful" name="fulfilment"><option value="delivery">Canpas delivers and collects</option><option value="pickup">We pick up and return at the yard</option></select></div>'
+            . '<div class="field"><label for="f-ful">Delivery</label><select id="f-ful" name="fulfilment"><option value="delivery">' . \Canpas\Fleet\Support\Brand::name() . ' delivers and collects</option><option value="pickup">We pick up and return at the yard</option></select></div>'
             . self::siteFields(false)
             . '</div>'
             . '<div class="items">' . $tables . '</div>'
-            . '<div class="form-grid"><div class="field wide"><label for="f-notes">Notes for Canpas <span class="opt">(optional)</span></label><textarea id="f-notes" name="notes" rows="2" maxlength="500"></textarea></div></div>'
+            . '<div class="form-grid"><div class="field wide"><label for="f-notes">Notes for ' . \Canpas\Fleet\Support\Brand::name() . ' <span class="opt">(optional)</span></label><textarea id="f-notes" name="notes" rows="2" maxlength="500"></textarea></div></div>'
             . '<div class="quote-box" hidden aria-live="polite"></div>'
             . '<p class="form-error" role="alert" hidden></p>'
             . self::quoteRequestFields($actor, 'equipment')
             . '<div class="form-actions"><button type="button" class="btn" data-quote="quote/equipment">Get price</button><button type="submit" class="btn primary" data-needs-quote disabled>Place order and hold</button>' . self::quoteRequestButton($actor, 'equipment') . '</div>'
             . '</form>';
-        $note = '<p class="muted small" style="margin-top:12px">Each piece is charged the cheapest mix of months (30 days), weeks and days for your rental, never less than its minimum. Delivery is priced as a truck trip with a Canpas driver.</p>';
+        $note = '<p class="muted small" style="margin-top:12px">Each piece is charged the cheapest mix of months (30 days), weeks and days for your rental, never less than its minimum. Delivery is priced as a truck trip with a ' . \Canpas\Fleet\Support\Brand::name() . ' driver.</p>';
         Layout::page($actor, 'rent', 'Rent equipment', Ui::card('', $form . $note), 'My account');
     }
 
@@ -162,7 +162,7 @@ final class OrdersScreen
             return;
         }
         $site = $o['fulfilment'] === 'pickup'
-            ? 'Customer picks up at the Canpas yard'
+            ? 'Customer picks up at the ' . \Canpas\Fleet\Support\Brand::name() . ' yard'
             : Ui::e((string) $o['site_address']) . ($o['distance_km'] !== null ? '<br><span class="muted small">' . Ui::e(number_format((float) $o['distance_km'], 1)) . ' km round trip' . ($o['distance_source'] === 'estimate' ? ' (estimate)' : '') . '</span>' : '');
         $dl = '<dl class="dl">'
             . '<dt>Status</dt><dd>' . self::statusPill($o['status']) . ($o['status_reason'] ? ' <span class="muted small">' . Ui::e($o['status_reason']) . '</span>' : '') . '</dd>'
@@ -242,7 +242,7 @@ final class OrdersScreen
         }
         $dist = '';
         if (!empty($d['distance_km'])) {
-            $dist = '<p class="muted small">Round trip from the Canpas yard: ' . Ui::e(number_format((float) $d['distance_km'], 1)) . ' km'
+            $dist = '<p class="muted small">Round trip from the ' . \Canpas\Fleet\Support\Brand::name() . ' yard: ' . Ui::e(number_format((float) $d['distance_km'], 1)) . ' km'
                 . (($d['distance_source'] ?? '') === 'estimate' ? ' — <b>estimate</b>; the final bill uses the actual kilometres' : '') . '.</p>';
         }
         return Ui::table(['Item', '>Qty', '>Amount'], $rows)
@@ -333,7 +333,7 @@ final class OrdersScreen
         }
         return '<div class="form-grid"><div class="field wide quote-ask"><label for="f-qask-' . $kind . '">Want a special rate? <span class="opt">(for a quotation request)</span></label>'
             . '<textarea id="f-qask-' . $kind . '" name="note" rows="2" maxlength="1000" placeholder="e.g. Regular project, 3 months — hoping for ₱120 per frame per month"></textarea>'
-            . '<small class="muted">Canpas replies with a quotation you can accept, or ask to improve. Nothing is held until Canpas sends the price.</small></div></div>';
+            . '<small class="muted">' . \Canpas\Fleet\Support\Brand::name() . ' replies with a quotation you can accept, or ask to improve. Nothing is held until ' . \Canpas\Fleet\Support\Brand::name() . ' sends the price.</small></div></div>';
     }
 
     private static function quoteRequestButton(Actor $actor, string $kind): string

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.2 — 2026-12-16
+
+- **Per-site brand.** The portal, sign-in pages, WordPress login, emails and PDFs now take their name, logos, colours and font from the site's brand. Choose it with `wp option update cf_brand kaya` (or `define('CANPAS_FLEET_BRAND', 'kaya')` in wp-config.php). A site that sets nothing keeps the Canpas look exactly as before.
+- **Kaya brand** (kaya.ph): Block K logo, Kaya Green sidebar with a Site Yellow edge on the active page, Sand background, Space Grotesk. Logos and icons are in `assets/brands/kaya/`.
+- Messages such as "Please contact Canpas" now use the brand's name. Two labels are now brand-neutral: "Portal sign-in" and "Waiting to be checked".
+
 ## 0.8.1 — 2026-11-28
 
 - **Site address search with a map.** On Book a truck and Rent equipment (delivery), typing the site address suggests places in the Philippines, nearest the yard first. Picking one shows a map under the field and fills in the latitude and longitude. Moving or tapping the map moves the pin and updates the coordinates; typing coordinates moves the map.

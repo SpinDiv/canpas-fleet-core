@@ -119,7 +119,7 @@ final class Pdf
     {
         $s = \Canpas\Fleet\Domain\Settings::all();
         $top = self::H - self::M + 14;
-        $logo = defined('CANPAS_FLEET_DIR') ? (string) @file_get_contents(CANPAS_FLEET_DIR . 'assets/logo-letterhead.jpg') : '';
+        $logo = defined('CANPAS_FLEET_DIR') ? (string) @file_get_contents(CANPAS_FLEET_DIR . \Canpas\Fleet\Support\Brand::asset('logo-letterhead.jpg')) : '';
         $logoH = 0.0;
         if ($logo !== '' && ($info = @getimagesizefromstring($logo))) {
             $logoW = 140.0;
@@ -143,10 +143,10 @@ final class Pdf
             $y -= 12;
         }
         $this->y = min($top - $logoH, $y + 4) - 10;
-        // Brand bar: navy with an orange edge.
+        // Brand bar: the brand's dark colour with an accent edge (Canpas: navy and orange).
         $page = count($this->pages) - 1;
-        $this->pages[$page] .= sprintf("0.078 0.114 0.188 rg %.2F %.2F %.2F 2.2 re f 0.761 0.255 0.047 rg %.2F %.2F 60 2.2 re f 0 g\n",
-            self::M, $this->y, self::W - 2 * self::M, self::M, $this->y);
+        $this->pages[$page] .= sprintf('%s rg %.2F %.2F %.2F 2.2 re f %s rg %.2F %.2F 60 2.2 re f 0 g' . "\n", \Canpas\Fleet\Support\Brand::pdfRgb('navy'),
+            self::M, $this->y, self::W - 2 * self::M, \Canpas\Fleet\Support\Brand::pdfRgb('edge'), self::M, $this->y);
         $this->y -= 26;
         $this->textAt($docTitle, self::M, $this->y, 18, true, 'L');
         $this->textAt($number, self::W - self::M, $this->y + 6, 9.5, true, 'R');
@@ -191,7 +191,7 @@ final class Pdf
         }
         $objects[2] = '<< /Type /Pages /Kids [' . implode(' ', $kids) . '] /Count ' . $total . ' >>';
         $info = $next;
-        $objects[$info] = '<< /Title (' . $this->escape($this->encode($this->title)) . ') /Producer (Canpas Fleet) /CreationDate (D:' . gmdate('YmdHis') . 'Z) >>';
+        $objects[$info] = '<< /Title (' . $this->escape($this->encode($this->title)) . ') /Producer (' . $this->escape(\Canpas\Fleet\Support\Brand::app()) . ') /CreationDate (D:' . gmdate('YmdHis') . 'Z) >>';
         ksort($objects);
 
         $out = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n";

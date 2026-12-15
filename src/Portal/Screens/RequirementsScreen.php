@@ -24,7 +24,7 @@ final class RequirementsScreen
 {
     private const STATE_PILL = [
         'missing' => ['warn', 'Needed'],
-        'pending' => ['info', 'Waiting for Canpas check'],
+        'pending' => ['info', 'Waiting to be checked'],
         'ok' => ['good', 'Checked'],
         'rejected' => ['bad', 'Rejected — replace it'],
     ];
@@ -41,7 +41,7 @@ final class RequirementsScreen
         foreach ($list as $key => $r) {
             $state = $r['state'];
             if ($key === 'deposit' && $state === 'pending') {
-                $pill = '<span class="pill info">' . Ui::e($staff ? 'Proof sent — check the account' : 'Proof sent — Canpas checking') . '</span>';
+                $pill = '<span class="pill info">' . Ui::e($staff ? 'Proof sent — check the account' : 'Proof sent — ' . \Canpas\Fleet\Support\Brand::name() . ' checking') . '</span>';
             } else {
                 [$tone, $text] = self::STATE_PILL[$state];
                 $pill = '<span class="pill ' . $tone . '">' . Ui::e($text) . '</span>';
@@ -56,11 +56,11 @@ final class RequirementsScreen
 
         $intro = '';
         if ($o['status'] === 'needs_fix' && $o['fix_note']) {
-            $intro = '<div class="callout"><b>Canpas needs something from you:</b> ' . Ui::e($o['fix_note']) . '</div>';
+            $intro = '<div class="callout"><b>' . \Canpas\Fleet\Support\Brand::name() . ' needs something from you:</b> ' . Ui::e($o['fix_note']) . '</div>';
         } elseif ($editable) {
-            $intro = '<p class="muted small" style="margin:0 0 12px">Provide all four, then send the order to Canpas. Canpas checks them and confirms your booking. IDs and licences are kept private and deleted after the retention period.</p>';
+            $intro = '<p class="muted small" style="margin:0 0 12px">Provide all four, then send the order to ' . \Canpas\Fleet\Support\Brand::name() . '. ' . \Canpas\Fleet\Support\Brand::name() . ' checks them and confirms your booking. IDs and licences are kept private and deleted after the retention period.</p>';
         } elseif ($o['status'] === 'submitted' && !$staff) {
-            $intro = '<div class="callout info">Sent to Canpas on ' . Ui::e(Ui::when($o['submitted_at'])) . '. You will get an email once they have checked it.</div>';
+            $intro = '<div class="callout info">Sent to ' . \Canpas\Fleet\Support\Brand::name() . ' on ' . Ui::e(Ui::when($o['submitted_at'])) . '. You will get an email once they have checked it.</div>';
         }
 
         $foot = '';
@@ -68,8 +68,8 @@ final class RequirementsScreen
             $blocking = array_keys(array_filter($list, static fn(array $r): bool => in_array($r['state'], ['missing', 'rejected'], true)));
             $foot = '<div class="form-actions" style="margin-top:16px">'
                 . ($blocking === []
-                    ? Ui::action($o['status'] === 'needs_fix' ? 'Send to Canpas again' : 'Send to Canpas for checking', "orders/{$o['id']}/submit", 'primary')
-                    : '<button type="button" class="btn primary" disabled>Send to Canpas for checking</button><span class="muted small">Still needed: ' . Ui::e(implode(', ', array_map(static fn(string $k): string => lcfirst(Requirements::LABELS[$k]), $blocking))) . '</span>')
+                    ? Ui::action($o['status'] === 'needs_fix' ? 'Send to ' . \Canpas\Fleet\Support\Brand::name() . ' again' : 'Send to ' . \Canpas\Fleet\Support\Brand::name() . ' for checking', "orders/{$o['id']}/submit", 'primary')
+                    : '<button type="button" class="btn primary" disabled>Send to ' . \Canpas\Fleet\Support\Brand::name() . ' for checking</button><span class="muted small">Still needed: ' . Ui::e(implode(', ', array_map(static fn(string $k): string => lcfirst(Requirements::LABELS[$k]), $blocking))) . '</span>')
                 . '</div>';
         }
         return Ui::card('Requirements', $intro . '<ul class="req">' . $items . '</ul>' . $foot);
@@ -88,7 +88,7 @@ final class RequirementsScreen
         }
         if ($type === 'license' && !isset($r['doc']) && $editable) {
             $html .= '<p class="muted small">' . ($o['kind'] === 'truck' ? 'You drive this truck yourselves' : 'This order includes heavy equipment')
-                . ', so Canpas needs the licence of the person who will ' . ($o['kind'] === 'truck' ? 'drive' : 'operate it') . ', valid until ' . Ui::e(Ui::date($o['end_date'])) . '.</p>';
+                . ', so ' . \Canpas\Fleet\Support\Brand::name() . ' needs the licence of the person who will ' . ($o['kind'] === 'truck' ? 'drive' : 'operate it') . ', valid until ' . Ui::e(Ui::date($o['end_date'])) . '.</p>';
         }
         if (!$editable || $r['state'] === 'ok') {
             return $html;
@@ -124,7 +124,7 @@ final class RequirementsScreen
             }
             $acts = '';
             if ($staff && $p['status'] === 'pending') {
-                $acts = '<div class="row-actions">' . Ui::action('Received', "payments/{$p['id']}/receive", 'primary', 'Mark ' . Ui::money($p['amount']) . ' as received? Check that it is in the Canpas account first.')
+                $acts = '<div class="row-actions">' . Ui::action('Received', "payments/{$p['id']}/receive", 'primary', 'Mark ' . Ui::money($p['amount']) . ' as received? Check that it is in the ' . \Canpas\Fleet\Support\Brand::name() . ' account first.')
                     . Ui::action('Reject', "payments/{$p['id']}/reject", 'danger', '', 'Why is this payment rejected? The customer sees this reason.') . '</div>';
             }
             $rows[] = [
@@ -217,7 +217,7 @@ final class RequirementsScreen
         }
         $list = Ui::card('', Ui::table(['Document', 'Name and number', 'Expires', 'Status', 'Files'], $rows, 'No documents yet. Upload them here or from an order.'));
         $add = '<details class="card adder"><summary><span class="btn primary">+ Upload a document</span></summary><div style="margin-top:16px">' . self::uploadForm(null, null) . '</div></details>';
-        $note = '<p class="muted small" style="margin-top:12px">Upload each ID and licence once; you can use it on every order until it expires. Files are kept private, opened only by Canpas staff and logged, and deleted after the retention period.</p>';
+        $note = '<p class="muted small" style="margin-top:12px">Upload each ID and licence once; you can use it on every order until it expires. Files are kept private, opened only by ' . \Canpas\Fleet\Support\Brand::name() . ' staff and logged, and deleted after the retention period.</p>';
         Layout::page($actor, 'my-documents', 'Documents', $list . $add . $note, 'My account');
     }
 
@@ -272,7 +272,7 @@ final class RequirementsScreen
         $rows = [];
         foreach (Payments::list($actor, $status) as $p) {
             $acts = $p['status'] === 'pending'
-                ? '<div class="row-actions">' . Ui::action('Received', "payments/{$p['id']}/receive", 'primary', 'Mark ' . Ui::money($p['amount']) . ' as received? Check that it is in the Canpas account first.')
+                ? '<div class="row-actions">' . Ui::action('Received', "payments/{$p['id']}/receive", 'primary', 'Mark ' . Ui::money($p['amount']) . ' as received? Check that it is in the ' . \Canpas\Fleet\Support\Brand::name() . ' account first.')
                     . Ui::action('Reject', "payments/{$p['id']}/reject", 'danger', '', 'Why is this payment rejected? The customer sees this reason.') . '</div>'
                 : '';
             $rows[] = [

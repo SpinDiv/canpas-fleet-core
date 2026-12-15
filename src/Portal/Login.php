@@ -16,8 +16,8 @@ final class Login
     {
         add_action('login_enqueue_scripts', [self::class, 'styles']);
         add_filter('login_headerurl', static fn(): string => Router::url());
-        add_filter('login_headertext', static fn(): string => 'Canpas');
-        add_filter('login_title', static fn(string $t): string => str_replace([' &#8212; WordPress', ' — WordPress'], ' | Canpas Fleet', $t));
+        add_filter('login_headertext', static fn(): string => \Canpas\Fleet\Support\Brand::name());
+        add_filter('login_title', static fn(string $t): string => str_replace([' &#8212; WordPress', ' — WordPress'], ' | ' . \Canpas\Fleet\Support\Brand::app(), $t));
         add_filter('login_message', [self::class, 'message']);
         add_filter('gettext', [self::class, 'labels'], 10, 3);
     }
@@ -46,10 +46,10 @@ final class Login
 
     public static function styles(): void
     {
-        $logo = esc_url(Plugin::url('assets/logo-color.png'));
+        $logo = esc_url(\Canpas\Fleet\Support\Brand::assetUrl('logo-color.png'));
+        $b = \Canpas\Fleet\Support\Brand::profile();
         echo '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-            . '<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">';
-        echo '<style>.login h1 a{background-image:url("' . $logo . '")!important}</style>';
+            . '<link href="https://fonts.googleapis.com/css2?family=' . \Canpas\Fleet\Support\Brand::fontCss() . '&display=swap" rel="stylesheet">';
         echo <<<'HTML'
 <style>
 body.login{background:#F3F5F9;color:#1B2333;font-family:"Work Sans",system-ui,sans-serif;font-size:14px}
@@ -71,5 +71,9 @@ body.login{background:#F3F5F9;color:#1B2333;font-family:"Work Sans",system-ui,sa
 .language-switcher{display:none}
 </style>
 HTML;
+        echo '<style>.login h1 a{background-image:url("' . $logo . '")!important}'
+            . 'body.login{background:' . $b['paper'] . ';font-family:"' . esc_attr($b['font']) . '",system-ui,sans-serif}'
+            . '.login .button-primary{background:' . $b['accent'] . '!important}.login .button-primary:hover{background:' . $b['accent_dark'] . '!important}'
+            . '.login #nav a,.login #backtoblog a{color:' . $b['link'] . '!important}</style>';
     }
 }

@@ -32,6 +32,7 @@ use Canpas\Fleet\Portal\Layout;
 use Canpas\Fleet\Portal\Nav;
 use Canpas\Fleet\Portal\Screens\OrdersScreen;
 use Canpas\Fleet\Roles\Roles;
+use Canpas\Fleet\Support\Brand;
 use Canpas\Fleet\Support\Db;
 use Canpas\Fleet\Support\DomainError;
 use Canpas\Fleet\Support\Files;
@@ -160,6 +161,7 @@ final class SelfTest
             self::milestoneProfile($sfx, $admin, $dispatcher, $custA, $userB, $mk, $users, $companyB);
             self::milestoneQuotes($sfx, $admin, $dispatcher, $custA, $userB, $mk, $users);
             self::milestoneMaps();
+            self::milestoneBrand();
         } catch (\Throwable $e) {
             self::check('Self-test ran to completion', false, get_class($e) . ': ' . $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine());
         } finally {
@@ -1044,7 +1046,7 @@ final class SelfTest
             $html = (string) ($sent[0]['message'] ?? '');
             $headers = implode("\n", (array) ($sent[0]['headers'] ?? []));
             self::check('Branded email has the logo header and company footer',
-                str_contains($html, 'logo-white.png') && str_contains($html, '#141D30') && str_contains($html, 'Canpas Philippines Inc.') && str_contains($headers, 'Reply-To: office@canpas.example'),
+                str_contains($html, 'logo-white.png') && str_contains($html, Brand::color('navy')) && str_contains($html, 'Canpas Philippines Inc.') && str_contains($headers, 'Reply-To: office@canpas.example'),
                 substr($headers, 0, 160));
             $okBad = Mail::send('nope', 'Selftest bad', ['x'], null, ['company_id' => $custA->companyId, 'kind' => 'selftest_bad']);
             $badLogged = (int) Db::value(Db::prepare('SELECT COUNT(*) FROM ' . Db::t('email_log') . ' WHERE company_id = UNHEX(%s) AND kind = %s AND sent_ok = 0', $custA->companyId, 'selftest_bad'));
@@ -1195,6 +1197,38 @@ final class SelfTest
         self::check('No map script without a browser key', Layout::mapsScripts($page, null, null) === '' && Layout::mapsScripts($page, '', null) === '');
         self::check('No map script on pages without a map', Layout::mapsScripts('<form>' . $without . '</form>', 'test-key', null) === '');
         self::check('The key is escaped inside the page script', !str_contains(Layout::mapsScripts($page, '</script><b>', null), '</script><b>'));
+    }
+
+    /** Per-site brand: Canpas stays the default, the chosen brand drives logos, colours and wording. */
+    private static function milestoneBrand(): void
+    {
+        $saved = get_option(Brand::OPTION, null);
+        try {
+            if (!defined('CANPAS_FLEET_BRAND')) {
+                delete_option(Brand::OPTION);
+                self::check('A site with no brand set keeps the Canpas look',
+                    Brand::slug() === 'canpas' && Brand::color('navy') === '#141D30' && Brand::color('accent') === '#C2410C' && Brand::asset('logo-white.png') === 'assets/logo-white.png');
+                update_option(Brand::OPTION, 'nonsense');
+                self::check('An unknown brand falls back to Canpas', Brand::slug() === 'canpas');
+                update_option(Brand::OPTION, 'kaya');
+                self::check('The kaya brand uses its own name, logo folder and colours',
+                    Brand::name() === 'Kaya' && Brand::asset('logo-white.png') === 'assets/brands/kaya/logo-white.png' && Brand::color('navy') === '#14523A');
+                self::check('Portal pages carry the brand colours and font', str_contains(Layout::brandCss(), '--navy:#14523A') && str_contains(Layout::brandCss(), 'Space Grotesk'));
+                self::check('Page titles use the brand name', Brand::app() === 'Kaya');
+            }
+            $missing = [];
+            foreach (Brand::slugs() as $slug) {
+                $dir = Brand::profile($slug)['assets'];
+                foreach (['logo-color.png', 'logo-white.png', 'logo-letterhead.jpg', 'favicon-32.png', 'favicon-192.png', 'apple-touch-icon.png'] as $f) {
+                    if (!is_readable(CANPAS_FLEET_DIR . $dir . $f)) {
+                        $missing[] = $dir . $f;
+                    }
+                }
+            }
+            self::check('Every brand has its logos and icons', $missing === [], implode(', ', $missing));
+        } finally {
+            $saved === null ? delete_option(Brand::OPTION) : update_option(Brand::OPTION, $saved);
+        }
     }
 
     private static function check(string $name, bool $ok, string $detail = ''): void

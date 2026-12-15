@@ -28,8 +28,9 @@ final class Layout
         $role = self::esc(str_replace('Canpas: ', '', Roles::LABELS[$actor->role] ?? ''));
         $initials = self::esc(self::initials($user->display_name));
         $logout = esc_url(wp_logout_url(Router::url()));
-        $logo = esc_url(Plugin::url('assets/logo-white.png'));
+        $logo = esc_url(\Canpas\Fleet\Support\Brand::assetUrl('logo-white.png'));
         $sub = $actor->isStaff() ? 'Fleet &amp; Equipment' : 'Customer portal';
+        $brandName = self::esc(\Canpas\Fleet\Support\Brand::name());
 
         $nav = '';
         foreach (Nav::menu($actor) as $group) {
@@ -74,7 +75,7 @@ final class Layout
 <a class="skip" href="#main">Skip to main content</a>
 <div class="{$shellClass}">
   <div class="mbar">
-    <a class="mbar-logo" href="{$home}"><img src="{$logo}" alt="Canpas" width="80" height="24"></a>
+    <a class="mbar-logo" href="{$home}"><img src="{$logo}" alt="{$brandName}" width="80" height="24"></a>
     <span class="spacer"></span>
     <span class="avatar" title="{$name} · {$role}" aria-hidden="true">{$initials}</span>
     {$mbarEnd}
@@ -82,7 +83,7 @@ final class Layout
   {$scrim}
   <nav class="side" id="side-nav" aria-label="Main menu">
     <div class="mwho"><span class="avatar" aria-hidden="true">{$initials}</span><span class="who-text"><b>{$name}</b><small>{$role}</small></span></div>
-    <div class="brand"><img src="{$logo}" alt="Canpas" width="106" height="32"><span>{$sub}</span></div>
+    <div class="brand"><img src="{$logo}" alt="{$brandName}" width="106" height="32"><span>{$sub}</span></div>
     {$nav}
     <a class="nav-item logout" href="{$logout}">{$out}<span>Log out</span></a>
   </nav>
@@ -107,9 +108,9 @@ HTML;
     public static function message(string $title, string $text, int $status = 200, ?array $action = null): void
     {
         status_header($status);
-        $logo = esc_url(Plugin::url('assets/logo-color.png'));
+        $logo = esc_url(\Canpas\Fleet\Support\Brand::assetUrl('logo-color.png'));
         $btn = $action ? '<p><a class="btn primary" href="' . esc_url($action['href']) . '">' . self::esc($action['label']) . '</a></p>' : '';
-        self::bare($title, '<main id="main" class="center"><section class="card note"><img src="' . $logo . '" alt="Canpas" width="140" height="42">'
+        self::bare($title, '<main id="main" class="center"><section class="card note"><img src="' . $logo . '" alt="' . self::esc(\Canpas\Fleet\Support\Brand::name()) . '" width="140" height="42">'
             . '<h1>' . self::esc($title) . '</h1><p>' . self::esc($text) . '</p>' . $btn
             . '<p class="small"><a href="' . esc_url(wp_logout_url(Router::url())) . '">Sign out</a></p></section></main>');
     }
@@ -118,11 +119,14 @@ HTML;
     public static function bare(string $title, string $body, string $css = ''): void
     {
         $titleE = self::esc($title);
-        $base = self::css();
+        $base = self::css() . self::brandCss();
         $v = '?v=' . CANPAS_FLEET_VERSION;
-        $icon = esc_url(Plugin::url('assets/favicon-32.png') . $v);
-        $icon192 = esc_url(Plugin::url('assets/favicon-192.png') . $v);
-        $touch = esc_url(Plugin::url('assets/apple-touch-icon.png') . $v);
+        $icon = esc_url(\Canpas\Fleet\Support\Brand::assetUrl('favicon-32.png') . $v);
+        $icon192 = esc_url(\Canpas\Fleet\Support\Brand::assetUrl('favicon-192.png') . $v);
+        $touch = esc_url(\Canpas\Fleet\Support\Brand::assetUrl('apple-touch-icon.png') . $v);
+        $appE = self::esc(\Canpas\Fleet\Support\Brand::app());
+        $theme = self::esc(\Canpas\Fleet\Support\Brand::color('navy'));
+        $fontCss = \Canpas\Fleet\Support\Brand::fontCss();
         $cfg = wp_json_encode([
             'rest' => esc_url_raw(rest_url('canpas/v1/')),
             'nonce' => is_user_logged_in() ? wp_create_nonce('wp_rest') : '',
@@ -139,13 +143,13 @@ HTML;
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#141D30">
-<title>{$titleE} | Canpas Fleet</title>
+<meta name="theme-color" content="{$theme}">
+<title>{$titleE} | {$appE}</title>
 <link rel="icon" type="image/png" sizes="32x32" href="{$icon}">
 <link rel="icon" type="image/png" sizes="192x192" href="{$icon192}">
 <link rel="apple-touch-icon" href="{$touch}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family={$fontCss}&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <style>{$base}{$css}</style>
 </head>
 <body>
@@ -179,6 +183,17 @@ HTML;
         return "\n<script>window.CF_MAPS={$cfg};</script>\n<script src=\"{$src}\" defer></script>";
     }
 
+    /** Brand tokens for this site (see Support\Brand); they override the defaults in css(). */
+    public static function brandCss(): string
+    {
+        $b = \Canpas\Fleet\Support\Brand::profile();
+        $font = str_replace(['"', '<', '>', ';', '{', '}'], '', $b['font']);
+        return ':root{--navy:' . $b['navy'] . ';--navy-ink:' . $b['navy_ink'] . ';--navy-muted:' . $b['navy_muted']
+            . ';--paper:' . $b['paper'] . ';--accent:' . $b['accent'] . ';--accent-dark:' . $b['accent_dark']
+            . ';--edge:' . $b['edge'] . ';--link:' . $b['link'] . ';--font:"' . $font . '",system-ui,sans-serif}'
+            . ($b['extra_css'] ?? '');
+    }
+
     public static function css(): string
     {
         return <<<'CSS'
@@ -192,7 +207,7 @@ HTML;
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:"Work Sans",system-ui,sans-serif;font-size:14px;line-height:1.5}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font,"Work Sans",system-ui,sans-serif);font-size:14px;line-height:1.5}
 a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
 :focus-visible{outline:2px solid var(--link);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums}

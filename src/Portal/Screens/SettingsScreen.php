@@ -50,7 +50,7 @@ final class SettingsScreen
             . '<li><span>The yard location is where every route distance starts. Paste the latitude and longitude from Google Maps (right-click the yard, click the numbers).</span></li>'
             . '<li><span>The hold time is how long a requested truck or item is kept for a customer while they complete the requirements.</span></li>'
             . '<li><span>Km difference: if the odometer shows more than this % above the quoted distance, the final bill uses the actual km.</span></li>'
-            . '<li><span>Equipment delivery is priced as a truck trip with a Canpas driver, using the truck type chosen here (or the cheapest one offered), once or twice per rental.</span></li>'
+            . '<li><span>Equipment delivery is priced as a truck trip with a ' . \Canpas\Fleet\Support\Brand::name() . ' driver, using the truck type chosen here (or the cheapest one offered), once or twice per rental.</span></li>'
             . '<li><span>Rental agreement template and email wording arrive with requirements in milestone 3.</span></li>'
             . '</ul>';
         Layout::page($actor, 'settings', 'Settings', '<div class="split">' . Ui::card('', $form) . Ui::card('How these are used', $help) . '</div>', 'Account');
