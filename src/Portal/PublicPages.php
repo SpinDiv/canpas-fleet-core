@@ -85,8 +85,7 @@ final class PublicPages
   <input type="hidden" name="testcookie" value="1">
   <input type="hidden" name="cf_login" value="1">
   <button type="submit" class="btn primary block">Sign in</button>
-  <div class="or"><span>New customer?</span></div>
-  <a class="btn block" href="{$register}">Request a company account</a>
+  <p class="auth-alt">New customer? <a href="{$register}">Request a company account</a></p>
   <p class="fine">{$brandName} staff: after your password you will be asked for the 6-digit code from your authenticator app.</p>
 </form>
 HTML;
@@ -188,6 +187,7 @@ HTML;
 .btn.block{width:100%;height:44px;font-size:14px}
 .or{display:flex;align-items:center;gap:12px;color:#8592A8;font-size:12px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 .fine{margin:0;font-size:12px;line-height:1.5;color:var(--muted)}
+.auth-alt{margin:0;text-align:center;font-size:13px;color:var(--muted)}.auth-alt a{font-weight:600}
 .alert{margin:0;padding:10px 12px;border-radius:6px;background:var(--info-bg);color:var(--info);font-size:13px}.alert.bad{background:var(--bad-bg);color:var(--bad)}
 fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
 legend{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;padding:0}
